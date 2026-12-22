@@ -1,15 +1,13 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { Car, SortConfig, SortField, SafetyRating, AutonomousLevel, LeaseRating, DepreciationCategory, ReliabilityRating, BodyType, FuelType, ColumnId } from "@/types/car";
 import {
   formatCurrency,
   formatMpg,
   getEffectiveWidth,
   calculateDifference,
-  getCarImageUrl,
-  hasVehicleImagery,
-  CAR_ANGLES,
   getFoldedWidth,
   getOneMirrorWidth,
   isFoldedWidthEstimated,
@@ -29,6 +27,7 @@ import {
 } from "@/lib/labels";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import CarImagePlaceholder from "./CarImagePlaceholder";
+import { getCarPhoto } from "@/lib/carPhotos";
 import GarageFitVisualizer from "./GarageFitVisualizer";
 
 interface CarTableProps {
@@ -842,15 +841,15 @@ interface ImageModalProps {
 }
 
 function ImageModal({ car, onClose, baselineCar, mirrorBuffer }: ImageModalProps) {
-  const [selectedAngle, setSelectedAngle] = useState("01");
   const [showGarageFit, setShowGarageFit] = useState(false);
   const [imageError, setImageError] = useState(false);
   const focusTrapRef = useFocusTrap(!showGarageFit);
-  const imageUrl = getCarImageUrl(car, 800, selectedAngle);
+  const photo = getCarPhoto(car);
   const isBaseline = baselineCar?.id === car.id;
   const effectiveWidth = getEffectiveWidth(car, mirrorBuffer);
 
-  return (
+  // On <body>: inside the page's own layer the site header drew over the top of this dialog.
+  return createPortal(
     <>
       {showGarageFit && (
         <GarageFitVisualizer
@@ -912,52 +911,36 @@ function ImageModal({ car, onClose, baselineCar, mirrorBuffer }: ImageModalProps
           </div>
         </div>
 
-        {/* Image Gallery. Suppressed entirely for makes with no render
-            library — an angle picker over a stand-in vehicle is worse than
-            no gallery at all. */}
         <div className="mb-6">
-          {/* Main Image */}
-          {!hasVehicleImagery(car) ? (
+          {!photo || imageError ? (
             <CarImagePlaceholder className="w-full h-56" label={bodyTypeLabel(car.bodyType)} />
-          ) : imageError ? (
-            <CarImagePlaceholder className="w-full h-64 mb-3" label={bodyTypeLabel(car.bodyType)} />
           ) : (
-            /* Capped: at full width the render filled the entire viewport and
+            /* Capped: at full width the photo filled the entire viewport and
                pushed every specification below the fold. */
-            <img
-              src={imageUrl}
-              alt={`${car.year} ${car.make} ${car.model} - ${CAR_ANGLES.find(a => a.id === selectedAngle)?.label}`}
-              className="w-full max-h-[38dvh] object-contain rounded-lg mb-3"
-              onError={() => setImageError(true)}
-            />
+            <figure>
+              <img
+                src={photo.src}
+                alt={`${car.make} ${car.model}`}
+                className="w-full max-h-[42dvh] object-cover rounded-lg"
+                onError={() => setImageError(true)}
+              />
+              <figcaption className="text-gray-500 text-xs mt-2">
+                Photo:{" "}
+                <a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-300">
+                  {photo.by}
+                </a>
+                ,{" "}
+                {photo.licenseUrl ? (
+                  <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-300">
+                    {photo.license}
+                  </a>
+                ) : (
+                  photo.license
+                )}
+                . The car shown may be another trim or year.
+              </figcaption>
+            </figure>
           )}
-          {/* Thumbnail Strip */}
-          <div className={`flex gap-2 justify-center ${hasVehicleImagery(car) ? "" : "hidden"}`}>
-            {CAR_ANGLES.map((angle) => (
-              <button
-                key={angle.id}
-                onClick={() => setSelectedAngle(angle.id)}
-                className={`relative rounded overflow-hidden border-2 transition-all ${
-                  selectedAngle === angle.id
-                    ? "border-amber-500 scale-105"
-                    : "border-gray-700/50 hover:border-gray-500"
-                }`}
-              >
-                <img
-                  src={getCarImageUrl(car, 150, angle.id)}
-                  alt={angle.label}
-                  className="w-20 h-12 object-cover"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.style.display = 'none';
-                  }}
-                />
-                <span className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-xs py-0.5 text-center">
-                  {angle.label}
-                </span>
-              </button>
-            ))}
-          </div>
         </div>
 
         {/* Details Grid */}
@@ -1206,7 +1189,8 @@ function ImageModal({ car, onClose, baselineCar, mirrorBuffer }: ImageModalProps
         </div>
       </div>
     </div>
-    </>
+    </>,
+    document.body
   );
 }
 
@@ -1215,8 +1199,7 @@ function ImageModal({ car, onClose, baselineCar, mirrorBuffer }: ImageModalProps
 // thumbnail is not separately interactive (it used to be a second, nested
 // click handler beside the "info" button that did the same thing).
 const CarImage = React.memo(function CarImage({ car }: { car: Car }) {
-  // Memoize the image URL to prevent recalculation
-  const imageUrl = useMemo(() => getCarImageUrl(car), [car]);
+  const imageUrl = getCarPhoto(car)?.thumb ?? "";
 
   // The outcome is stored with the URL it belongs to, so a new URL reads as
   // "loading" again without an effect having to reset anything.
@@ -1246,7 +1229,7 @@ const CarImage = React.memo(function CarImage({ car }: { car: Car }) {
   // unmounted the <img> so it could never recover, and replaced the entire
   // table with placeholders. Genuine failures come through onError.
 
-  if (hasError || !hasVehicleImagery(car)) {
+  if (hasError || !imageUrl) {
     return <CarImagePlaceholder className="w-20 h-12 shrink-0" label={bodyTypeLabel(car.bodyType)} />;
   }
 

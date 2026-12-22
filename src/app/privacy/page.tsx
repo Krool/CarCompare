@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SimplePageShell } from "@/components/SimplePageShell";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export default function PrivacyPage() {
   return (
     <SimplePageShell>
       <h1 className="text-3xl font-bold text-white">Privacy</h1>
-      <p className="text-gray-500 text-sm mt-1">Last updated: 2026-11-10</p>
+      <p className="text-gray-500 text-sm mt-1">Last updated: 2026-12-21</p>
 
       <div className="text-gray-300 text-sm leading-relaxed space-y-3 mt-6">
         <p>
@@ -64,16 +65,14 @@ export default function PrivacyPage() {
           .
         </p>
 
-        <h2 className={h2}>Car images</h2>
+        <h2 className={h2}>Car photos</h2>
         <p>
-          Car pictures are loaded by your browser directly from IMAGIN.studio servers
-          (cdn-01 to cdn-09.imagin.studio). Each request names the make, model, model year and
-          powertrain of the car shown, and like any web request it reveals your IP address and
-          browser type to IMAGIN.studio. Their policy:{" "}
-          <a className={link} href="https://www.imagin.studio/privacy-policy" target="_blank" rel="noopener noreferrer">
-            imagin.studio/privacy-policy
-          </a>
-          .
+          Car photos are served from the same host as the site, so looking at one tells nobody
+          else. They come from Wikimedia Commons; the{" "}
+          <Link className={link} href="/credits" prefetch={false}>
+            photo credits
+          </Link>{" "}
+          page names each photographer.
         </p>
 
         <h2 className={h2}>Hosting</h2>

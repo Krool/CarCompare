@@ -22,34 +22,19 @@ You can start editing the page by modifying `src/app/page.tsx`. The page auto-up
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to load Outfit (UI) and DM Mono (tabular data), both from Google Fonts.
 
-## Car images
+## Car photos
 
-Vehicle renders come from [IMAGIN.studio](https://www.imagin.studio/), requested at
-runtime by `getCarImageUrl` in `src/lib/carUtils.ts`.
+Photos come from [Wikimedia Commons](https://commons.wikimedia.org/), under free licences that ask
+for the photographer's name. They are resized copies in `public/car-photos` (`<key>.webp`, 800
+wide, and `<key>.thumb.webp`, 240 x 150), so no visitor's browser contacts another host for them.
 
-By default the app requests them under IMAGIN's public demo account (`customer=img`),
-which stamps a large "IMAGIN studio" watermark across the middle of every image. The
-watermark is baked into the returned pixels — it is a property of the demo account, not
-something the app can strip or crop around. The only way to remove it is to render under
-a real IMAGIN account.
+`src/data/carPhotos.json` maps car ids to photos and holds each photo's author, licence and source
+page. The detail view and the `/credits` page show them; keep both when adding a photo. Look at a
+photo before adding it: Commons mixes in rear views, interiors and older generations. A car with no
+entry shows a silhouette. `npm run validate-data` fails on an entry whose file or credit is missing.
 
-If you have an account key, set it at build time and no code change is needed:
-
-```bash
-NEXT_PUBLIC_IMAGIN_CUSTOMER=your-customer-key npm run build
-```
-
-For the GitHub Pages deploy, store the key as a repository secret named `IMAGIN_CUSTOMER`;
-`.github/workflows/deploy.yml` already passes it through. With it unset, the build falls
-back to the watermarked demo account.
-
-> **This customer key is public, not secret.** The browser makes the IMAGIN request, so
-> `NEXT_PUBLIC_*` values are inlined into the client bundle at build time and are readable
-> in view-source on the deployed site. GitHub Actions will mask the value in build logs,
-> which makes it *look* protected — it isn't. Treat it as a public identifier: assume
-> anyone can render images against the account, and if IMAGIN supports origin or referrer
-> locking, restrict the account to your Pages domain, since that is the only control that
-> actually limits use.
+Until 2026-12-21 the pictures were IMAGIN.studio renders under its demo account, which printed a
+watermark across every one.
 
 ## Deploying
 

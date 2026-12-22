@@ -6,6 +6,11 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://krool.github.io/CarCompare/credits</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
     <loc>https://krool.github.io/CarCompare/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>

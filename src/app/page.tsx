@@ -10,9 +10,10 @@ import BaselineSelector from "@/components/BaselineSelector";
 import CompareModal from "@/components/CompareModal";
 import ColumnSettings, { ALL_COLUMNS, DEFAULT_VISIBLE_COLUMNS } from "@/components/ColumnSettings";
 import SetupWizard from "@/components/SetupWizard";
-import { filterCars, sortCars, getUniqueMakes, exportToCsv, downloadCsv, getCarImageUrl, hasVehicleImagery, localDateStamp } from "@/lib/carUtils";
+import { filterCars, sortCars, getUniqueMakes, exportToCsv, downloadCsv, localDateStamp } from "@/lib/carUtils";
 import { EMPTY, bodyTypeLabel, fuelTypeLabel } from "@/lib/labels";
 import CarImagePlaceholder from "@/components/CarImagePlaceholder";
+import { getCarPhoto } from "@/lib/carPhotos";
 import { DEFAULT_BASELINE_ID, DEFAULT_SORT_CONFIG, STORAGE_KEYS, TOAST_DURATION_MS } from "@/lib/constants";
 import { readStorage, readStorageJson, writeStorage } from "@/lib/storage";
 import { isStringArray, parseFiniteInt, toSortConfig } from "@/lib/validation";
@@ -816,6 +817,10 @@ export default function Home() {
               Privacy
             </Link>
             {" · "}
+            <Link href="/credits" prefetch={false} className="text-amber-600 hover:text-amber-500 transition-colors">
+              Photo credits
+            </Link>
+            {" · "}
             <a
               href="https://ko-fi.com/kroolworld"
               target="_blank"
@@ -984,6 +989,7 @@ function MobileCardView({
       {cars.slice(0, visibleCount).map((car) => {
         const isBaseline = baselineCar?.id === car.id;
         const isFavorite = favorites.includes(car.id);
+        const photo = getCarPhoto(car);
         const isInCompare = compareList.includes(car.id);
         const effectiveWidth = car.mirrorWidthInches ?? car.bodyWidthInches + mirrorBuffer;
         const isExpanded = expandedCards.has(car.id);
@@ -1000,9 +1006,9 @@ function MobileCardView({
                   hidden by CSS. Without loading="lazy", React hoists a <link rel="preload">
                   for each visible card, so desktop visitors eagerly fetched 20 images they
                   never see, at preload priority. */}
-              {hasVehicleImagery(car) ? (
+              {photo ? (
                 <img
-                  src={getCarImageUrl(car, 200)}
+                  src={photo.thumb}
                   alt={`${car.year} ${car.make} ${car.model}`}
                   className="w-32 h-20 object-cover rounded-lg"
                   loading="lazy"

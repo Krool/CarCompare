@@ -2,9 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Car, SafetyRating } from "@/types/car";
-import { formatCurrency, getEffectiveWidth, getCarImageUrl, hasVehicleImagery } from "@/lib/carUtils";
+import { formatCurrency, getEffectiveWidth } from "@/lib/carUtils";
 import { EMPTY, adasLevelLabel, fuelTypeLabel, plugTypeLabel, reliabilityLabel } from "@/lib/labels";
 import CarImagePlaceholder from "./CarImagePlaceholder";
+import { getCarPhoto } from "@/lib/carPhotos";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 
 interface CompareModalProps {
@@ -16,16 +17,17 @@ interface CompareModalProps {
 
 function CompareCarImage({ car }: { car: Car }) {
   const [hasError, setHasError] = useState(false);
+  const photo = getCarPhoto(car);
 
-  if (hasError || !hasVehicleImagery(car)) {
+  if (hasError || !photo) {
     return <CarImagePlaceholder className="w-full h-20 mb-2" />;
   }
 
   return (
     <img
-      src={getCarImageUrl(car, 300)}
+      src={photo.thumb}
       alt={`${car.year} ${car.make} ${car.model}`}
-      className="w-full h-20 object-contain rounded-xl mb-2"
+      className="w-full h-24 object-cover rounded-xl mb-2"
       onError={() => setHasError(true)}
     />
   );

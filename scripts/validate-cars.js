@@ -146,6 +146,27 @@ data.cars.forEach((car) => {
 console.log('=== CAR DATA VALIDATION REPORT ===\n');
 console.log(`Total cars: ${data.cars.length}\n`);
 
+// Photos: every entry needs its two files and a credit (the licences require the name), and an
+// entry for a car that no longer exists is a leftover.
+const photoDir = path.join(__dirname, '..', 'public', 'car-photos');
+const { photos, cars: photoOf } = require(path.join(__dirname, '..', 'src', 'data', 'carPhotos.json'));
+const carIds = new Set(data.cars.map(car => car.id));
+Object.entries(photoOf).forEach(([id, key]) => {
+  if (!carIds.has(id)) issues.push(`carPhotos: no car with id ${id}`);
+  if (!photos[key]) issues.push(`carPhotos: ${id} points at unknown photo ${key}`);
+});
+Object.entries(photos).forEach(([key, photo]) => {
+  ['title', 'by', 'license', 'source'].forEach(field => {
+    if (!photo[field]) issues.push(`carPhotos: ${key} has no ${field}`);
+  });
+  [`${key}.webp`, `${key}.thumb.webp`].forEach(file => {
+    if (!fs.existsSync(path.join(photoDir, file))) issues.push(`carPhotos: missing file ${file}`);
+  });
+});
+data.cars.filter(car => !photoOf[car.id]).forEach(car => {
+  warnings.push(`${car.id}: no photo (shows the silhouette)`);
+});
+
 if (issues.length === 0) {
   console.log('✓ No critical issues found!\n');
 } else {
