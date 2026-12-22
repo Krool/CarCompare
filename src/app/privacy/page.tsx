@@ -85,7 +85,8 @@ export default function PrivacyPage() {
         <h2 className={h2}>Outbound links</h2>
         <p>
           The car detail view links to listing and search sites (Cars.com, Autotrader, CarGurus,
-          Edmunds, KBB, TrueCar, CarMax, Google). Nothing is sent to them unless you click a link.
+          Edmunds, KBB, TrueCar, CarMax, Google). Photo credits link to Wikimedia Commons and
+          Creative Commons. Nothing is sent to any of them unless you click a link.
         </p>
 
         <h2 className={h2}>What the site does not do</h2>

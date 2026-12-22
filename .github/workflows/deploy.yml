@@ -28,9 +28,9 @@ jobs:
           cache: "npm"
 
       - name: Setup Pages
+        # No `static_site_generator: next` here: it cannot read next.config.ts, so it writes a
+        # next.config.js of its own, and Next then ignores ours and its env.
         uses: actions/configure-pages@v6
-        with:
-          static_site_generator: next
 
       - name: Install dependencies
         run: npm ci
@@ -46,6 +46,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Plain <img> paths get the base path from next.config.ts; without it every photo is a 404.
+      - name: Check photo paths
+        run: grep -q '"/CarCompare/car-photos/' out/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
