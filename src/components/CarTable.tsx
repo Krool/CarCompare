@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Car, SortConfig, SortField, SafetyRating, AutonomousLevel, LeaseRating, DepreciationCategory, ReliabilityRating, BodyType, FuelType, ColumnId } from "@/types/car";
 import {
@@ -847,6 +847,17 @@ function ImageModal({ car, onClose, baselineCar, mirrorBuffer }: ImageModalProps
   const photo = getCarPhoto(car);
   const isBaseline = baselineCar?.id === car.id;
   const effectiveWidth = getEffectiveWidth(car, mirrorBuffer);
+
+  // Escape closes the garage view first (it sits on top), then this dialog.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (showGarageFit) setShowGarageFit(false);
+      else onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [showGarageFit, onClose]);
 
   // On <body>: inside the page's own layer the site header drew over the top of this dialog.
   return createPortal(

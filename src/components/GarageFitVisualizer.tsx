@@ -115,7 +115,7 @@ export default function GarageFitVisualizer({
 
   return (
     <div
-      className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
